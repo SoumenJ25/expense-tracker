@@ -16,15 +16,24 @@ There are no tests in this project.
 
 ## Architecture
 
-This is a single-component React app (Vite + React 19). All logic lives in `src/App.jsx` — there are no sub-components, no routing, and no external state management.
+This is a React app (Vite + React 19) split across four components. There is no routing and no external state management.
 
-**State in `App.jsx`:**
-- `transactions` — array of `{ id, description, amount, type, category, date }`. `amount` is stored as a **string**, which causes a known bug: `reduce` over amounts concatenates strings instead of summing numbers, so totals display incorrectly.
-- Form fields (`description`, `amount`, `type`, `category`) — controlled inputs for adding a new transaction.
-- `filterType` / `filterCategory` — filter the displayed transaction list without mutating state.
+**Component tree:**
+```
+App
+├── Summary
+├── TransactionForm
+└── TransactionList
+```
 
-**Data flow:** all filtering and summary calculations (totalIncome, totalExpenses, balance) are derived inline during render from the `transactions` array — no memoization.
+**`App.jsx`** — root component. Owns the `transactions` array in state and passes it down. Handles adding new transactions via `handleAdd`, which is passed to `TransactionForm` as `onAdd`.
+
+**`Summary.jsx`** — receives `transactions` and derives `totalIncome`, `totalExpenses`, and `balance` internally during render. No props other than `transactions`.
+
+**`TransactionForm.jsx`** — owns its own form state (`description`, `amount`, `type`, `category`). On submit, calls `onAdd` with a new transaction object (amount stored as a `number` via `parseFloat`), then resets its own state.
+
+**`TransactionList.jsx`** — receives `transactions` and owns its own filter state (`filterType`, `filterCategory`). Filtering is derived inline during render — no memoization.
+
+**Data shape:** `{ id, description, amount, type, category, date }` — `amount` is a `number`, `type` is `"income"` or `"expense"`.
 
 **Styling:** plain CSS in `src/App.css`. CSS classes `.income-amount`, `.expense-amount`, `.balance-amount`, and `.delete-btn` (defined but not yet wired up) are the primary styling hooks.
-
-The project is intentionally left with a bug, minimal UI, and unextracted components — these are meant to be improved as part of a course exercise.
